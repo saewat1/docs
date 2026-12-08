@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="A barber chair with a ClipDrop delivery bag arriving">
+<rect width="640" height="420" rx="28" fill="#1c1b1a"/>
+<circle cx="470" cy="160" r="150" fill="#3a3734"/>
+<g stroke="#a87b22" stroke-width="6" stroke-linecap="round" opacity=".8"><line x1="60" y1="150" x2="170" y2="150"/><line x1="90" y1="185" x2="180" y2="185"/><line x1="60" y1="220" x2="150" y2="220"/></g>
+<g transform="translate(400 70)">
+  <rect x="40" y="0" width="120" height="150" rx="30" fill="#b4232f"/>
+  <rect x="20" y="140" width="160" height="40" rx="18" fill="#d9434f"/>
+  <rect x="0" y="120" width="26" height="70" rx="12" fill="#b4232f"/><rect x="174" y="120" width="26" height="70" rx="12" fill="#b4232f"/>
+  <rect x="85" y="180" width="30" height="80" fill="#9aa0a6"/>
+  <ellipse cx="100" cy="275" rx="80" ry="16" fill="#c9cdd1"/>
+  <rect x="60" y="230" width="80" height="10" rx="5" fill="#9aa0a6"/>
+</g>
+<g transform="translate(190 150)">
+  <path d="M30 40 Q 30 0 80 0 Q 130 0 130 40" fill="none" stroke="#faf7f2" stroke-width="10"/>
+  <rect x="0" y="36" width="160" height="150" rx="18" fill="#faf7f2"/>
+  <rect x="0" y="36" width="160" height="40" rx="18" fill="#d6a94a"/>
+  <g transform="translate(55 92) scale(1.25)"><path d="M20 8c4.8 6.2 8.5 10.8 8.5 15.3A8.5 8.5 0 0 1 11.5 23.3C11.5 18.8 15.2 14.2 20 8Z" fill="#b4232f"/><rect x="15" y="20.5" width="10" height="3" rx="1" fill="#faf7f2"/></g>
+</g>
+</svg>

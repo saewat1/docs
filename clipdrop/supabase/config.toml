@@ -1,0 +1,34 @@
+# Supabase CLI configuration for ClipDrop (`supabase start`, `supabase functions deploy`).
+project_id = "clipdrop"
+
+[api]
+schemas = ["public"]
+
+[db]
+major_version = 15
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[realtime]
+enabled = true
+
+[auth]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/reset-password"]
+enable_signup = true
+
+[auth.email]
+enable_confirmations = false
+
+# Stripe calls this endpoint without a Supabase JWT; the function verifies the Stripe signature instead.
+[functions.stripe-webhook]
+verify_jwt = false
+
+# Workers authenticate with the x-cron-secret header.
+[functions.payments-worker]
+verify_jwt = false
+
+[functions.dispatch-worker]
+verify_jwt = false

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img">
+<rect width="400" height="400" fill="#efe8de"/>
+<circle cx="200" cy="190" r="150" fill="#ffffff" opacity=".45"/>
+<ellipse cx="200" cy="338" rx="120" ry="14" fill="#1c1b1a" opacity=".10"/>
+<g transform="rotate(-10 200 210)"><path d="M150 330 L 150 220 L 132 140 Q 128 122 144 120 Q 158 118 162 136 L 172 190 L 172 105 Q 172 88 186 88 Q 200 88 200 105 L 200 185 L 206 96 Q 208 80 222 82 Q 236 84 234 100 L 228 190 L 242 120 Q 246 104 260 108 Q 272 112 268 128 L 252 210 L 270 186 Q 282 172 294 182 Q 304 192 292 208 L 250 270 L 250 330 Z" fill="#2f6f9f"/>
+<rect x="146" y="300" width="108" height="30" rx="6" fill="#7fb3d5"/></g>
+</svg>

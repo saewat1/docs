@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img">
+<rect width="400" height="300" fill="#efe8de"/>
+<rect x="0" y="250" width="400" height="50" fill="#e2d8ca"/>
+<rect x="50" y="70" width="300" height="180" fill="#8a6a2a"/>
+<rect x="40" y="60" width="320" height="22" rx="4" fill="#1c1b1a"/>
+<g><path d="M50.0 82 h37.5 v26 a18.75 14 0 0 1 -37.5 0z" fill="#b4232f"/><path d="M87.5 82 h37.5 v26 a18.75 14 0 0 1 -37.5 0z" fill="#faf7f2"/><path d="M125.0 82 h37.5 v26 a18.75 14 0 0 1 -37.5 0z" fill="#b4232f"/><path d="M162.5 82 h37.5 v26 a18.75 14 0 0 1 -37.5 0z" fill="#faf7f2"/><path d="M200.0 82 h37.5 v26 a18.75 14 0 0 1 -37.5 0z" fill="#b4232f"/><path d="M237.5 82 h37.5 v26 a18.75 14 0 0 1 -37.5 0z" fill="#faf7f2"/><path d="M275.0 82 h37.5 v26 a18.75 14 0 0 1 -37.5 0z" fill="#b4232f"/><path d="M312.5 82 h37.5 v26 a18.75 14 0 0 1 -37.5 0z" fill="#faf7f2"/></g>
+<rect x="80" y="140" width="110" height="80" rx="4" fill="#cfe0ea"/><rect x="80" y="140" width="110" height="80" rx="4" fill="none" stroke="#1c1b1a" stroke-width="5"/>
+<rect x="230" y="140" width="80" height="110" rx="4" fill="#1c1b1a"/><circle cx="296" cy="198" r="4" fill="#d6a94a"/>
+<g transform="translate(120 160)"><rect x="0" y="0" width="12" height="44" rx="6" fill="#faf7f2"/><path d="M0 8 L12 16 M0 20 L12 28 M0 32 L12 40" stroke="#b4232f" stroke-width="3"/></g>
+<text x="200" y="76" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="15" fill="#faf7f2" text-anchor="middle" letter-spacing="3">BARBER SUPPLY</text>
+</svg>

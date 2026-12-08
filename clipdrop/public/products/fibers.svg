@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img">
+<rect width="400" height="400" fill="#efe8de"/>
+<circle cx="200" cy="190" r="150" fill="#ffffff" opacity=".45"/>
+<ellipse cx="200" cy="338" rx="120" ry="14" fill="#1c1b1a" opacity=".10"/>
+<rect x="150" y="80" width="100" height="40" rx="10" fill="#1c1b1a"/>
+<rect x="140" y="116" width="120" height="210" rx="24" fill="#3a3734"/>
+<rect x="140" y="180" width="120" height="90" fill="#a87b22"/>
+<text x="200" y="222" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="20" fill="#1c1b1a" text-anchor="middle">FIBERS</text>
+<text x="200" y="248" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="14" fill="#1c1b1a" text-anchor="middle">BLACK</text>
+<g fill="#1c1b1a" opacity=".5"><circle cx="290" cy="110" r="3"/><circle cx="300" cy="130" r="2"/><circle cx="282" cy="140" r="2.5"/><circle cx="310" cy="100" r="2"/></g>
+</svg>

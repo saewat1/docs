@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img">
+<rect width="400" height="400" fill="#efe8de"/>
+<circle cx="200" cy="190" r="150" fill="#ffffff" opacity=".45"/>
+<ellipse cx="200" cy="338" rx="120" ry="14" fill="#1c1b1a" opacity=".10"/>
+<g transform="rotate(-18 200 200)">
+<rect x="165" y="95" width="70" height="230" rx="30" fill="#a87b22"/>
+<rect x="173" y="105" width="54" height="210" rx="25" fill="#d6a94a"/>
+<rect x="158" y="70" width="84" height="34" rx="8" fill="#9aa0a6"/>
+<g stroke="#c9cdd1" stroke-width="3"><line x1="164" y1="70" x2="164" y2="58"/><line x1="173" y1="70" x2="173" y2="58"/><line x1="182" y1="70" x2="182" y2="58"/><line x1="191" y1="70" x2="191" y2="58"/><line x1="200" y1="70" x2="200" y2="58"/><line x1="209" y1="70" x2="209" y2="58"/><line x1="218" y1="70" x2="218" y2="58"/><line x1="227" y1="70" x2="227" y2="58"/><line x1="236" y1="70" x2="236" y2="58"/></g>
+<g fill="#1c1b1a" opacity=".55"><rect x="183" y="170" width="34" height="6" rx="3"/><rect x="183" y="184" width="34" height="6" rx="3"/><rect x="183" y="198" width="34" height="6" rx="3"/><rect x="183" y="212" width="34" height="6" rx="3"/><rect x="183" y="226" width="34" height="6" rx="3"/><rect x="183" y="240" width="34" height="6" rx="3"/></g>
+<circle cx="200" cy="140" r="9" fill="#1c1b1a"/>
+</g>
+</svg>

@@ -107,7 +107,7 @@ describe('cancellation rules', () => {
   it('admins can intervene with audited actions; non-admins cannot', async () => {
     const { customer, driver, order } = await assigned()
     const admin = await db.user('admin')
-    await expectError(db.rpc(customer, 'admin_advance_order', { _order_id: order, _reason: 'x' }), /requires a admin account/)
+    await expectError(db.rpc(customer, 'admin_advance_order', { _order_id: order, _reason: 'x' }), /requires an admin account/)
     await expectError(db.rpc(admin, 'admin_advance_order', { _order_id: order, _reason: '' }), /reason/)
     const adv = await db.rpc(admin, 'admin_advance_order', { _order_id: order, _reason: 'Courier phone died' })
     expect(adv.status).toBe('at_store')

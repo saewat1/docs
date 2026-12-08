@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img">
+<rect width="400" height="400" fill="#efe8de"/>
+<circle cx="200" cy="190" r="150" fill="#ffffff" opacity=".45"/>
+<ellipse cx="200" cy="338" rx="120" ry="14" fill="#1c1b1a" opacity=".10"/>
+<rect x="95" y="110" width="210" height="190" rx="16" fill="#b4232f"/>
+<rect x="95" y="110" width="210" height="50" rx="16" fill="#1c1b1a"/>
+<text x="200" y="143" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="24" fill="#faf7f2" text-anchor="middle" letter-spacing="3">BLADES</text>
+<g transform="translate(200 230)"><rect x="-70" y="-26" width="140" height="52" rx="6" fill="#c9cdd1"/><rect x="-46" y="-8" width="92" height="16" rx="8" fill="#b4232f"/><circle cx="-56" cy="0" r="6" fill="#b4232f"/><circle cx="56" cy="0" r="6" fill="#b4232f"/></g>
+<text x="200" y="288" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="16" fill="#faf7f2" text-anchor="middle">100 DOUBLE EDGE</text>
+</svg>

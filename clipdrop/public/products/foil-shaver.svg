@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img">
+<rect width="400" height="400" fill="#efe8de"/>
+<circle cx="200" cy="190" r="150" fill="#ffffff" opacity=".45"/>
+<ellipse cx="200" cy="338" rx="120" ry="14" fill="#1c1b1a" opacity=".10"/>
+<g transform="rotate(-12 200 200)">
+<rect x="150" y="130" width="100" height="195" rx="38" fill="#1c1b1a"/>
+<path d="M140 80 h120 v44 a14 14 0 0 1 -14 14 h-92 a14 14 0 0 1 -14 -14z" fill="#9aa0a6"/>
+<rect x="148" y="66" width="104" height="24" rx="12" fill="#c9cdd1"/>
+<g stroke="#9aa0a6" stroke-width="2"><line x1="156" y1="70" x2="156" y2="86"/><line x1="164" y1="70" x2="164" y2="86"/><line x1="172" y1="70" x2="172" y2="86"/><line x1="180" y1="70" x2="180" y2="86"/><line x1="188" y1="70" x2="188" y2="86"/><line x1="196" y1="70" x2="196" y2="86"/><line x1="204" y1="70" x2="204" y2="86"/><line x1="212" y1="70" x2="212" y2="86"/><line x1="220" y1="70" x2="220" y2="86"/><line x1="228" y1="70" x2="228" y2="86"/><line x1="236" y1="70" x2="236" y2="86"/><line x1="244" y1="70" x2="244" y2="86"/></g>
+<rect x="185" y="175" width="30" height="60" rx="15" fill="#b4232f"/>
+</g>
+</svg>

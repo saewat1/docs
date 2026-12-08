@@ -32,7 +32,7 @@ describe('signup roles', () => {
   it('a driver signup is only a driver', async () => {
     const me = await db.rpc(driver, 'get_me')
     expect(me.roles).toEqual(['driver'])
-    await expectError(db.rpc(driver, 'admin_overview'), /requires a admin account/)
+    await expectError(db.rpc(driver, 'admin_overview'), /requires an admin account/)
   })
 
   it('admins cannot grant admin from the app', async () => {

@@ -1,0 +1,93 @@
+@import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
+
+/* =============================================================================
+   ClipDrop design tokens — "barber clean"
+   Charcoal ink + controls, warm off-white paper, crimson accents, restrained gold
+   for membership. Semantic names only in components (bg-surface, text-ink, …).
+   ========================================================================== */
+@theme {
+  /* Neutrals */
+  --color-paper: #faf7f2;          /* app background (warm off-white) */
+  --color-surface: #ffffff;        /* cards */
+  --color-sunken: #f3eee6;         /* inputs, wells */
+  --color-line: #e6dfd4;           /* hairlines */
+  --color-line-strong: #d4cbbd;
+  --color-ink: #1c1b1a;            /* primary text + primary controls (charcoal) */
+  --color-ink-2: #3b3935;          /* secondary text */
+  --color-ink-3: #6e6860;          /* muted text (AA on paper) */
+  --color-ink-4: #9a9289;          /* placeholders, disabled */
+
+  /* Accent (crimson) */
+  --color-crimson: #b4232f;
+  --color-crimson-strong: #921b25;
+  --color-crimson-soft: #fbeaea;
+
+  /* Membership (gold — use sparingly) */
+  --color-gold: #a87b22;
+  --color-gold-strong: #8a6417;
+  --color-gold-soft: #f7efdc;
+
+  /* Status */
+  --color-success: #2e7a4d;
+  --color-success-soft: #e5f2ea;
+  --color-warning: #9a5f0b;
+  --color-warning-soft: #fbf0dc;
+  --color-info: #2f5d8a;
+  --color-info-soft: #e7eef6;
+  --color-danger: #b4232f;
+  --color-danger-soft: #fbeaea;
+
+  /* Type */
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+
+  /* Radius + elevation */
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
+  --shadow-card: 0 1px 2px rgb(28 27 26 / 0.04), 0 6px 20px -8px rgb(28 27 26 / 0.10);
+  --shadow-raised: 0 2px 4px rgb(28 27 26 / 0.06), 0 16px 40px -12px rgb(28 27 26 / 0.22);
+
+  /* Layout */
+  --spacing-nav: 4.25rem;          /* bottom nav height */
+
+  --animate-pulse-ring: pulse-ring 1.8s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+  @keyframes pulse-ring {
+    0% { transform: scale(0.6); opacity: 0.55; }
+    100% { transform: scale(2.2); opacity: 0; }
+  }
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  h1, h2, h3 { @apply font-display tracking-tight text-ink; }
+  :focus-visible { @apply outline-2 outline-offset-2 outline-crimson; }
+  ::selection { @apply bg-crimson-soft text-ink; }
+}
+
+@layer components {
+  .page { @apply mx-auto w-full max-w-3xl px-4 pb-8 pt-4 sm:px-6; }
+  .page-wide { @apply mx-auto w-full max-w-6xl px-4 pb-8 pt-4 sm:px-6; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[0.12em] text-ink-3; }
+  .money { font-variant-numeric: tabular-nums; }
+  .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+}
+
+/* Leaflet: keep maps under sticky UI and on-brand. */
+.leaflet-container { font-family: var(--font-sans); background: #ece6dc; border-radius: inherit; z-index: 0; }
+.leaflet-control-attribution { font-size: 10px; }
+.cd-marker { display: grid; place-items: center; border-radius: 9999px; color: white; font-weight: 700;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); border: 2px solid white; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}

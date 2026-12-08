@@ -213,6 +213,6 @@ describe('payout ledger', () => {
     expect(payouts[0]).toMatchObject({ amount_cents: 600, status: 'paid', reference: 'ACH-2291' })
     const audit = await db.sql(`select action from public.audit_log order by id`)
     expect(audit.map((a) => a.action)).toEqual(['payout.create', 'payout.paid'])
-    await expectError(db.rpc(driver, 'admin_create_payout', { _driver_id: driver }), /requires a admin account/)
+    await expectError(db.rpc(driver, 'admin_create_payout', { _driver_id: driver }), /requires an admin account/)
   })
 })

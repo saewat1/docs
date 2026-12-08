@@ -32,7 +32,7 @@ language plpgsql stable security definer set search_path = public as $$
 declare uid uuid := public.require_uid();
 begin
   if not public.has_role(uid, _role) then
-    perform public.app_forbidden(format('This action requires a %s account.', _role));
+    perform public.app_forbidden(format('This action requires %s account.', case when _role = 'admin' then 'an admin' else 'a ' || _role end));
   end if;
   return uid;
 end $$;
