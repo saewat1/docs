@@ -23,7 +23,7 @@ const DEMO_ADDRESS = {
 }
 const DRIVER_SPOT = { lat: 33.7621, lng: -84.3902 }
 
-const password = () => process.env.DEMO_PASSWORD ?? `Demo-${randomBytes(9).toString('base64url')}`
+const password = () => process.env.DEMO_PASSWORD || `Demo-${randomBytes(9).toString('base64url')}`
 const accounts = [
   { email: 'barber_demo@example.com', role: 'barber', full_name: 'Marcus Bell', phone: '(404) 555-0123' },
   { email: 'driver_demo@example.com', role: 'driver', full_name: 'Dana Reyes', phone: '(404) 555-0177' },
@@ -114,7 +114,7 @@ async function hosted() {
 async function main() {
   const creds = process.argv.includes('--hosted') ? await hosted() : await local()
   mkdirSync(LOCAL_DIR, { recursive: true })
-  const file = path.join(LOCAL_DIR, 'demo-credentials.json')
+  const file = process.env.DEMO_CREDENTIALS_FILE ?? path.join(LOCAL_DIR, 'demo-credentials.json')
   writeFileSync(file, JSON.stringify(creds, null, 2), { mode: 0o600 })
   console.log('Demo accounts ready (development only). Credentials saved to', path.relative(process.cwd(), file))
   for (const [email, pw] of Object.entries(creds)) console.log(`  ${email.padEnd(26)} ${pw}`)

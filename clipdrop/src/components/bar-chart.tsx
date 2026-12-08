@@ -19,7 +19,7 @@ export function ColumnChart({ data, title, formatTick = (v) => String(v), height
   const h = height
   return (
     <figure className="m-0">
-      <div className="relative flex gap-2" style={{ height: h + 22 }}>
+      <div className="relative flex gap-2" style={{ height: h + 30 }}>
         <div className="relative w-10 shrink-0 text-right text-2xs text-ink-3" aria-hidden>
           {ticks.map((t) => <span key={t} className="absolute right-0 -translate-y-1/2 tabular-nums" style={{ top: h - (t / top) * h }}>{formatTick(t)}</span>)}
         </div>
@@ -38,8 +38,16 @@ export function ColumnChart({ data, title, formatTick = (v) => String(v), height
               )
             })}
           </div>
-          <div className="absolute inset-x-0 flex text-2xs text-ink-3" style={{ top: h + 6 }} aria-hidden>
-            {data.map((d, i) => <span key={d.key} className="flex-1 text-center">{i % Math.ceil(data.length / 7) === 0 || i === data.length - 1 ? d.label : ''}</span>)}
+          <div className="absolute inset-x-0 text-2xs text-ink-3" style={{ top: h + 8 }} aria-hidden>
+            {/* Sparse, non-wrapping date labels: first, last and evenly spaced ones between, centred under their column. */}
+            {data.map((d, i) => {
+              const every = Math.max(1, Math.ceil(data.length / 4))
+              const show = i === 0 || i === data.length - 1 || (i % every === 0 && data.length - 1 - i >= every / 2)
+              if (!show) return null
+              const edge = i === 0 ? 'translate-x-0' : i === data.length - 1 ? '-translate-x-full' : '-translate-x-1/2'
+              const left = i === 0 ? 0 : i === data.length - 1 ? 100 : ((i + 0.5) / data.length) * 100
+              return <span key={d.key} className={`absolute whitespace-nowrap ${edge}`} style={{ left: `${left}%` }}>{d.label}</span>
+            })}
           </div>
           {hover != null && data[hover] && (
             <div className="pointer-events-none absolute z-10 -translate-x-1/2 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs shadow-raised"

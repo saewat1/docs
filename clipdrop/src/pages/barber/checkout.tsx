@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Segmented } from '@/components/ui/tabs'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { EmptyState, ErrorState, InlineNotice } from '@/components/states'
+import { EmptyState, ErrorState, InlineNotice, LoadingList } from '@/components/states'
 import { PriceSummary } from '@/components/commerce'
 import { StoreBar } from '@/components/store-gate'
 import { AddressForm } from '@/components/address-form'
@@ -54,18 +54,45 @@ export default function Checkout() {
       })
       clear() // items are now reserved on the order
       qc.invalidateQueries({ queryKey: ['my-orders'] })
-      const init = await callFunction<PaymentInit>('create-order-payment', { order_id: order.order_id })
-      return { orderId: order.order_id, init }
+      try {
+        const init = await callFunction<PaymentInit>('create-order-payment', { order_id: order.order_id })
+        return { orderId: order.order_id, init }
+      } catch (e) {
+        // The order exists (items reserved) — never strand it: send the barber to the order page to retry payment.
+        toast.error(errorMessage(e), { description: 'Your order is saved. You can finish payment from the order page.' })
+        navigate(`/orders/${order.order_id}`)
+        return null
+      }
     },
-    onSuccess: (p) => setPayment(p),
+    onSuccess: (p) => { if (p) setPayment(p) },
     onError: (e) => { toast.error(errorMessage(e)); qc.invalidateQueries({ queryKey: ['quote'] }) },
   })
+
+  // Rendered in both branches: the cart is cleared as soon as the order is created, before payment.
+  const paymentDialog = (
+    <Dialog open={!!payment} onOpenChange={(o) => {
+    if (!o && payment && !paidRef.current) {
+      toast('Order saved — finish payment from the order page.', { description: 'Unpaid orders are released after 30 minutes.' })
+      navigate(`/orders/${payment.orderId}`)
+    }
+    if (!o) setPayment(null)
+  }}>
+    <DialogContent title="Payment" description={payment ? `Total ${money(payment.init.amount_cents)}` : undefined}>
+      {payment && <PaymentForm init={payment.init} kind="order" onPaid={() => {
+        paidRef.current = true
+        toast.success('Payment confirmed — finding your courier')
+        navigate(`/orders/${payment.orderId}`, { replace: true })
+      }} />}
+    </DialogContent>
+  </Dialog>
+  )
 
   if (!cart.storeId || !cart.items.length) {
     return (
       <div className="page">
         <PageHeader title="Checkout" />
-        <EmptyState icon={ShoppingBag} title="Nothing to check out" body="Your cart is empty." action={<Button asChild><Link to="/shop">Shop supplies</Link></Button>} />
+        {payment ? <LoadingList rows={2} /> : <EmptyState icon={ShoppingBag} title="Nothing to check out" body="Your cart is empty." action={<Button asChild><Link to="/shop">Shop supplies</Link></Button>} />}
+        {paymentDialog}
       </div>
     )
   }
@@ -167,21 +194,7 @@ export default function Checkout() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!payment} onOpenChange={(o) => {
-        if (!o && payment && !paidRef.current) {
-          toast('Order saved — finish payment from the order page.', { description: 'Unpaid orders are released after 30 minutes.' })
-          navigate(`/orders/${payment.orderId}`)
-        }
-        if (!o) setPayment(null)
-      }}>
-        <DialogContent title="Payment" description={payment ? `Total ${money(payment.init.amount_cents)}` : undefined}>
-          {payment && <PaymentForm init={payment.init} kind="order" onPaid={() => {
-            paidRef.current = true
-            toast.success('Payment confirmed — finding your courier')
-            navigate(`/orders/${payment.orderId}`, { replace: true })
-          }} />}
-        </DialogContent>
-      </Dialog>
+      {paymentDialog}
     </div>
   )
 }

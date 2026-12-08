@@ -165,7 +165,7 @@ async function main() {
     await buildDatabase(DB_NAME)
     console.log('Done. Create demo accounts with: npm run local:demo-users')
   }
-  await writeViteEnv()
+  if (!process.env.SKIP_VITE_ENV) await writeViteEnv()
   console.log(`Postgres ready on 127.0.0.1:${PG_PORT} (db ${DB_NAME}).`)
 }
 

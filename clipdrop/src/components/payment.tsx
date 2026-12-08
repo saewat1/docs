@@ -1,5 +1,6 @@
 import * as React from 'react'
-import { loadStripe, type Stripe } from '@stripe/stripe-js'
+import { loadStripe } from '@stripe/stripe-js/pure'
+import type { Stripe } from '@stripe/stripe-js'
 import { Elements, PaymentElement, useElements, useStripe } from '@stripe/react-stripe-js'
 import { CreditCard, FlaskConical, ShieldCheck } from 'lucide-react'
 import { Button } from './ui/button'

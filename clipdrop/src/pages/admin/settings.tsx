@@ -92,8 +92,8 @@ export default function AdminSettings() {
           </Card>
         ))}
         {save.error && <InlineNotice tone="warning">{errorMessage(save.error)}</InlineNotice>}
-        <div className="sticky bottom-3 flex justify-end">
-          <Button type="submit" size="lg" disabled={!changed} loading={save.isPending} className="shadow-raised">{changed ? `Save ${changed} change${changed === 1 ? '' : 's'}` : 'No changes'}</Button>
+        <div className={`flex justify-end ${changed ? 'sticky bottom-3' : ''}`}>
+          <Button type="submit" size="lg" disabled={!changed} loading={save.isPending} className={changed ? 'shadow-raised' : ''}>{changed ? `Save ${changed} change${changed === 1 ? '' : 's'}` : 'No changes'}</Button>
         </div>
       </form>
       <Card className="p-4 sm:p-5">

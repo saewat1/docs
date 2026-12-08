@@ -36,7 +36,9 @@ export function OrderMap({ points, className, route = true }: { points: MapPoint
     L.control.zoom({ position: 'bottomright' }).addTo(m)
     layer.current = L.layerGroup().addTo(m)
     map.current = m
-    return () => { m.remove(); map.current = null }
+    // A fresh map has no view yet: make the points effect fit it again (StrictMode/remounts recreate the map).
+    fitted.current = false
+    return () => { m.remove(); map.current = null; layer.current = null; fitted.current = false }
   }, [])
 
   const key = JSON.stringify(points)
@@ -56,7 +58,8 @@ export function OrderMap({ points, className, route = true }: { points: MapPoint
       L.polyline([[driver.lat, driver.lng], [target.lat, target.lng]], { color: '#2e7a4d', weight: 3, opacity: 0.55 }).addTo(layer.current)
     }
     const bounds = L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number]))
-    if (!fitted.current && points.length) {
+    if (!points.length) return
+    if (!fitted.current) {
       if (points.length === 1) m.setView(bounds.getCenter(), 14)
       else m.fitBounds(bounds, { padding: [36, 36], maxZoom: 15 })
       fitted.current = true
@@ -85,7 +88,8 @@ export function PinPicker({ value, onChange, className }: { value: { lat: number
     m.setView(value ? [value.lat, value.lng] : [33.7537, -84.3863], value ? 16 : 12)
     m.on('click', (e: L.LeafletMouseEvent) => onChangeRef.current({ lat: e.latlng.lat, lng: e.latlng.lng }))
     map.current = m
-    return () => { m.remove(); map.current = null }
+    if (value) marker.current = L.marker([value.lat, value.lng], { icon: icon({ ...value, kind: 'dest', label: 'Delivery location' }) }).addTo(m)
+    return () => { m.remove(); map.current = null; marker.current = null }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

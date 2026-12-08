@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { money, percent, km, firstName } from '@/lib/format'
-import { DRIVER_NEXT, isActive, isLive, stepIndex } from '@/lib/status'
-import { kmBetween } from '@/lib/geo'
+import { money, percent, km, firstName } from '../../src/lib/format'
+import { DRIVER_NEXT, isActive, isLive, stepIndex } from '../../src/lib/status'
+import { kmBetween } from '../../src/lib/geo'
 
 describe('format', () => {
   it('formats integer cents as dollars', () => {
