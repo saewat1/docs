@@ -1,0 +1,14 @@
+node_modules
+dist
+.local
+*.local
+.env
+.env.*
+!.env.example
+coverage
+test-results
+playwright-report
+tests/e2e/screenshots/*.png
+!tests/e2e/screenshots/.gitkeep
+supabase/.temp
+supabase/.branches
