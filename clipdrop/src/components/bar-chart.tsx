@@ -19,7 +19,7 @@ export function ColumnChart({ data, title, formatTick = (v) => String(v), height
   const h = height
   return (
     <figure className="m-0">
-      <div className="relative flex gap-2" style={{ height: h + 30 }}>
+      <div className="relative mt-5 flex gap-2" style={{ height: h + 30 }}>
         <div className="relative w-10 shrink-0 text-right text-2xs text-ink-3" aria-hidden>
           {ticks.map((t) => <span key={t} className="absolute right-0 -translate-y-1/2 tabular-nums" style={{ top: h - (t / top) * h }}>{formatTick(t)}</span>)}
         </div>
