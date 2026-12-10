@@ -134,7 +134,27 @@ async function dispatchEvent(event: StripeEventLike, deps: HandlerDeps): Promise
         _event_created: toIso(event.created),
       }) }
     }
+    // Stripe Connect: a courier's Express account changed (onboarding finished, bank verified, restricted…).
+    case 'account.updated': {
+      return { handled: true, result: await deps.rpc('svc_connect_account_updated', connectAccountUpdate(obj, event.created)) }
+    }
+    case 'transfer.reversed': {
+      return { handled: true, result: await deps.rpc('svc_transfer_reversed', {
+        _transfer_id: obj.id, _amount_reversed_cents: obj.amount_reversed ?? obj.amount ?? 0 }) }
+    }
     default:
       return { handled: false, skipped: 'ignored_type' }
+  }
+}
+
+/** Maps a Stripe Account object to svc_connect_account_updated's arguments. */
+export function connectAccountUpdate(account: Record<string, any>, asOfUnix: number) {
+  return {
+    _account_id: account.id,
+    _payouts_enabled: Boolean(account.payouts_enabled),
+    _details_submitted: Boolean(account.details_submitted),
+    _requirements_due: (account.requirements?.currently_due?.length ?? 0) + (account.requirements?.past_due?.length ?? 0),
+    _disabled_reason: account.requirements?.disabled_reason ?? null,
+    _as_of: toIso(asOfUnix),
   }
 }

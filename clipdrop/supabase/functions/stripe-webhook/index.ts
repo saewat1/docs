@@ -1,5 +1,7 @@
 // Stripe → ClipDrop. Verifies the signature, then applies the event idempotently.
 // Configure in Stripe: endpoint https://<project>.supabase.co/functions/v1/stripe-webhook
+// Courier payouts also need a second endpoint (same URL) for "Events on Connected accounts"
+// (account.updated); put its signing secret in STRIPE_CONNECT_WEBHOOK_SECRET.
 import { env, rpc, serviceClient } from '../_shared/http.ts'
 import { cryptoProvider, stripe } from '../_shared/stripe.ts'
 import { processStripeEvent } from '../_shared/stripe-handlers.ts'
@@ -11,10 +13,15 @@ Deno.serve(async (req) => {
   const body = await req.text()
   const s = stripe()
   let event
-  try {
-    event = await s.webhooks.constructEventAsync(body, signature, env('STRIPE_WEBHOOK_SECRET'), undefined, cryptoProvider)
-  } catch (e) {
-    console.warn('Invalid Stripe signature', (e as Error).message)
+  const secrets = [env('STRIPE_WEBHOOK_SECRET'), Deno.env.get('STRIPE_CONNECT_WEBHOOK_SECRET')].filter(Boolean) as string[]
+  for (const secret of secrets) {
+    try {
+      event = await s.webhooks.constructEventAsync(body, signature, secret, undefined, cryptoProvider)
+      break
+    } catch { /* try the next endpoint's secret */ }
+  }
+  if (!event) {
+    console.warn('Invalid Stripe signature')
     return new Response('Invalid signature', { status: 400 })
   }
   const svc = serviceClient()

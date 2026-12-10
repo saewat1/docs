@@ -95,6 +95,7 @@ export interface EarningsSummary {
   recent: { order_id: string; order_number: number; delivered_at: string | null; speed: Speed; base_cents: number | null; rush_bonus_cents: number | null; tip_cents: number | null; total_cents: number; paid_out: boolean }[]
 }
 export interface Payout { id: string; amount_cents: number; status: 'pending' | 'paid' | 'void'; method: string; reference: string | null; created_at: string; paid_at: string | null; earning_count: number }
+export interface ConnectStatus { has_account: boolean; payouts_enabled: boolean; details_submitted: boolean; requirements_due: number; disabled_reason: string | null; updated_at: string | null }
 export interface PublicSettings { delivery_fee_cents: number; rush_fee_cents: number; tax_rate_bps: number; membership_price_cents: number; location_stale_seconds: number; offer_timeout_seconds: number; values_are_demo_defaults: boolean }
 export type PaymentInit =
   | { mode: 'demo'; payment_intent_id: string; amount_cents: number }

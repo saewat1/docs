@@ -5,7 +5,7 @@ import { Bike, Car, Footprints, LocateFixed } from 'lucide-react'
 import { Logo } from '@/components/brand'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { Field, Input, Select } from '@/components/ui/input'
+import { Field, Input } from '@/components/ui/input'
 import { InlineNotice } from '@/components/states'
 import { useAuth } from '@/lib/auth'
 import { rpc, errorMessage } from '@/lib/api'
@@ -52,13 +52,7 @@ export function DriverProfileForm({ initial, onSaved, submitLabel }: { initial?:
       </fieldset>
       <Field label="Vehicle description" htmlFor="d-veh" hint="Helps barbers spot you, e.g. “Gray Honda Civic”."><Input id="d-veh" value={f.vehicle_description} onChange={(e) => set('vehicle_description', e.target.value)} /></Field>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Payout method" htmlFor="d-pm" hint="Stripe Connect payouts are not enabled yet; ClipDrop pays from the payout ledger.">
-          <Select id="d-pm" value={f.payout_method} onChange={(e) => set('payout_method', e.target.value)}>
-            <option value="manual">Direct deposit (ledger)</option>
-            <option value="stripe_connect" disabled>Stripe Connect (coming soon)</option>
-          </Select>
-        </Field>
-        <Field label="Payout email" htmlFor="d-pe"><Input id="d-pe" type="email" value={f.payout_email} onChange={(e) => set('payout_email', e.target.value)} /></Field>
+        <Field label="Payout email" htmlFor="d-pe" hint="For payout receipts. Set up bank deposits with Stripe from the Payouts page."><Input id="d-pe" type="email" value={f.payout_email} onChange={(e) => set('payout_email', e.target.value)} /></Field>
       </div>
       <Field label="Service area" htmlFor="d-area" hint="Neighborhoods or city you want to deliver in.">
         <div className="flex gap-2">

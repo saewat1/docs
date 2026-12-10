@@ -5,7 +5,7 @@
  * real migrations running on local Postgres:
  *   /auth/v1/*          email + password auth (signup, token, user, logout, recover)
  *   /rest/v1/rpc/:fn    database functions, executed as the caller's role with JWT claims (RLS applies)
- *   /functions/v1/:fn   payment/membership functions with a SIMULATED Stripe (no real charges)
+ *   /functions/v1/:fn   payment/membership/payout functions with a SIMULATED Stripe (no real charges or transfers)
  * plus server-side workers: dispatch_tick every 5 s, a simulated payments worker, and a REAL
  * Web Push sender (local VAPID keys in .local/vapid.json; needs internet to reach the push service).
  *
@@ -24,6 +24,7 @@ import {
 } from '../supabase/functions/_shared/stripe-handlers'
 import webpush from 'web-push'
 import { runPushJobs } from '../supabase/functions/_shared/push-sender'
+import { sendPayoutTransfer, type TransferBegin } from '../supabase/functions/_shared/payout-transfer'
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL ?? adminUrl(DB_NAME), max: 20 })
 const secret = new TextEncoder().encode(jwtSecret())
@@ -272,6 +273,35 @@ async function functions(req: http.IncomingMessage, res: http.ServerResponse, na
     }
     case 'billing-portal':
       return send(res, 200, { mode: 'demo' })
+    // Stripe Connect (simulated): an Express account is "created" and, when the courier finishes the
+    // demo onboarding dialog, Stripe's account.updated webhook is simulated.
+    case 'connect-onboarding': {
+      await asUser(ctx, 'driver_connect_status')
+      const info = await svc('svc_connect_account', { _user_id: userId })
+      const action = String(b.action ?? 'start')
+      if (action === 'start' && !info.account_id) {
+        await svc('svc_link_connect_account', { _user_id: userId, _account_id: `acct_sim_${randomUUID().replace(/-/g, '').slice(0, 16)}` })
+      }
+      if (action === 'refresh' || action === 'dashboard') return send(res, 200, { mode: 'demo', ...(await asUser(ctx, 'driver_connect_status')) })
+      return send(res, 200, { mode: 'demo' })
+    }
+    case 'demo-complete-connect': {
+      await asUser(ctx, 'driver_connect_status')
+      const info = await svc('svc_connect_account', { _user_id: userId })
+      if (!info.account_id) throw new HttpError(409, 'Start Stripe setup first.')
+      await simulate('account.updated', { id: info.account_id, payouts_enabled: true, details_submitted: true,
+        requirements: { currently_due: [], past_due: [], disabled_reason: null } })
+      return send(res, 200, await asUser(ctx, 'driver_connect_status'))
+    }
+    case 'send-payout': {
+      const r = await sendPayoutTransfer(String(b.payout_id), {
+        begin: (id) => asUser(ctx, 'admin_begin_stripe_transfer', { _payout_id: id }) as Promise<TransferBegin>,
+        rpc: svc,
+        findExisting: async () => null,
+        createTransfer: async () => ({ id: `tr_sim_${randomUUID().replace(/-/g, '').slice(0, 16)}` }),
+      })
+      return send(res, 200, { ok: true, mode: 'demo', ...r })
+    }
     case 'geocode':
       throw new HttpError(501, 'Address search is not configured locally. Drop a pin on the map instead.')
     default:
