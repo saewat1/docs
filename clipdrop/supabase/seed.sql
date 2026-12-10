@@ -1,18 +1,10 @@
 -- =============================================================================
 -- DEMO / DEVELOPMENT SEED DATA — do not run against production.
--- Stores, brands and prices are fictional. Fee and courier pay values below are
--- DEMO DEFAULTS (values_are_demo_defaults = true) until an admin saves real ones.
+-- Stores, brands and prices are fictional. Fees and courier pay come from the
+-- migration 20261210000100_owner_pricing.sql, not from this file.
 -- Demo user accounts are NOT created here; see dev/create-demo-users.ts.
 -- =============================================================================
 
-update public.platform_settings set
-  delivery_fee_cents = 399,          -- demo default
-  rush_fee_cents = 599,              -- demo default
-  tax_rate_bps = 890,                -- demo default (8.9%)
-  driver_base_pay_cents = 600,       -- demo default, NOT a production pay rate
-  driver_rush_bonus_cents = 300,     -- demo default
-  values_are_demo_defaults = true
-where id;
 
 insert into public.stores (id, name, address_line, city, state, postal_code, lat, lng, phone, image_url, timezone) values
   ('5e000000-0000-4000-8000-000000000001', 'Fade Supply Co.', '1015 Peachtree St NE', 'Atlanta', 'GA', '30309', 33.7834, -84.3831, '(404) 555-0141', '/stores/storefront-charcoal.svg', 'America/New_York'),
