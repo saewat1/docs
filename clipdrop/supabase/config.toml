@@ -32,3 +32,6 @@ verify_jwt = false
 
 [functions.dispatch-worker]
 verify_jwt = false
+
+[functions.push-worker]
+verify_jwt = false

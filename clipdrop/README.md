@@ -12,13 +12,13 @@
 
 | Area | State |
 |---|---|
-| Database schema, RLS, business rules (pricing, dispatch, lifecycle, chat windows, tips, earnings, payout ledger) | ✅ Implemented. **69 DB tests pass** against real Postgres 16. |
+| Database schema, RLS, business rules (pricing, dispatch, lifecycle, chat windows, tips, earnings, payout ledger, push queue, Connect state) | ✅ Implemented. **123 tests pass** (DB tests against real Postgres 16, plus unit tests). |
 | Barber / courier / admin web app | ✅ Implemented. Typechecks, builds, and passes the **end-to-end browser flow** (barber → courier → barber → admin) on the local stack with **0 console errors**. |
 | Stripe webhook logic (`processStripeEvent`) | ✅ Tested through the local simulator and unit tests (idempotency, $4.99 price guard). |
-| Edge Functions on real Supabase + real Stripe test mode | ⚠️ **Written but not yet run.** No Supabase project or Stripe test keys were available while building. Follow *Deploy* below, then run the checklist under *Verify on Stripe test mode*. |
-| Courier payouts | Payout **ledger** (admin creates a payout, sends money outside the app, marks it paid). **Stripe Connect is not implemented.** |
-| Push notifications | In-app notifications plus browser notifications while the app is open. **Web Push (background) is not implemented.** |
-| Map tiles / geocoding | Tiles configurable (OSM by default; check its usage policy for production). Address search needs `MAPBOX_TOKEN`. Without it, barbers drop a pin or use their current location. |
+| Edge Functions on real Supabase + real Stripe test mode | ⚠️ **Written but not yet run.** Not yet deployed to a real project. Follow **[DEPLOY.md](DEPLOY.md)**, then run its verification checklist. |
+| Courier payouts | ✅ Ledger + **Stripe Connect Express**: couriers onboard on Stripe's hosted page; admins send each ledger payout as exactly one transfer. Tested with a simulated Stripe locally; ⚠️ not yet run against real Stripe test mode. Manual "mark paid" still works for couriers without Stripe. |
+| Push notifications | ✅ In-app + **Web Push** (alerts while the app is closed) via a service worker and VAPID. Queue, retry, expiry and dead-device cleanup are tested; encryption verified with a real RFC 8291 round trip. ⚠️ Not yet tested on a physical phone. iPhone requires *Add to Home Screen* (iOS 16.4+). |
+| Map tiles / geocoding | MapTiler or Mapbox presets (`VITE_MAPTILER_KEY` / `VITE_MAPBOX_TOKEN`); OSM community tiles are a **development-only** default. Address search with `MAPTILER_KEY` or `MAPBOX_TOKEN` (parsers unit-tested against documented response shapes; ⚠️ not yet called live). Without a key, barbers drop a pin. |
 | ETAs | Straight-line heuristic, always labelled as an **estimate** in the UI. |
 
 ---
@@ -94,7 +94,9 @@ What's covered:
 |---|---|
 | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | Supabase project URL and anon key |
 | `VITE_STRIPE_PUBLISHABLE_KEY` | `pk_test_…`. When empty, the app runs payments in **demo mode** and shows a banner. |
-| `VITE_MAP_TILE_URL`, `VITE_MAP_ATTRIBUTION` | Map tiles (`none` disables them) |
+| `VITE_MAPTILER_KEY` or `VITE_MAPBOX_TOKEN` | Map tiles from MapTiler / Mapbox (public browser keys — restrict them to your domain) |
+| `VITE_MAP_TILE_URL`, `VITE_MAP_ATTRIBUTION` | Any other XYZ tile provider (`none` disables tiles) |
+| `VITE_VAPID_PUBLIC_KEY` | Public half of the Web Push key pair (phone alerts) |
 | `VITE_REALTIME` | `on` (Supabase Realtime plus slow polling) or `off` (polling only) |
 
 **Server secrets.** Set these with `supabase secrets set`. **Never** give them a `VITE_` prefix or commit them.
@@ -106,14 +108,18 @@ What's covered:
 | `STRIPE_MEMBERSHIP_PRICE_ID` | A **$4.99 USD monthly** recurring Price. Checkout refuses any other price. |
 | `APP_URL` | Used for Checkout/Portal return URLs |
 | `APP_ORIGINS` | Comma-separated CORS allow-list |
-| `CRON_SECRET` | Shared secret for `payments-worker` / `dispatch-worker`, sent as the `x-cron-secret` header |
-| `MAPBOX_TOKEN` (opt.), `GEOCODE_COUNTRY` (opt., default `us`) | Address search |
+| `STRIPE_CONNECT_WEBHOOK_SECRET` | `whsec_…` of the second webhook endpoint ("Events on Connected accounts") |
+| `CRON_SECRET` | Shared secret for `payments-worker` / `dispatch-worker` / `push-worker`, sent as the `x-cron-secret` header |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Web Push signing keys (`npx web-push generate-vapid-keys`); subject like `mailto:support@yourdomain` |
+| `MAPTILER_KEY` or `MAPBOX_TOKEN` (opt.), `GEOCODER`, `GEOCODE_COUNTRY` (opt., default `us`) | Address search |
 
 `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are injected into Edge Functions by Supabase. The service-role key is only ever used server-side.
 
 ---
 
 ## Deploy (Supabase + Stripe test mode)
+
+> **Step-by-step, plain-language guide: [DEPLOY.md](DEPLOY.md).** The summary below is the short version.
 
 ```bash
 supabase link --project-ref <ref>
@@ -123,7 +129,8 @@ supabase secrets set STRIPE_SECRET_KEY=sk_test_... STRIPE_WEBHOOK_SECRET=whsec_.
   STRIPE_MEMBERSHIP_PRICE_ID=price_... APP_URL=https://app.example.com \
   APP_ORIGINS=https://app.example.com CRON_SECRET=$(openssl rand -hex 32)
 supabase functions deploy create-order-payment create-tip-payment create-membership-checkout \
-  billing-portal stripe-webhook payments-worker dispatch-worker geocode
+  billing-portal stripe-webhook payments-worker dispatch-worker push-worker geocode \
+  connect-onboarding send-payout
 ```
 
 `supabase/config.toml` disables gateway JWT checks for `stripe-webhook` and the two workers. The webhook verifies Stripe's signature instead, and the workers check `x-cron-secret`. Every other function verifies the user's JWT itself.
@@ -137,7 +144,8 @@ Then host the frontend (`npm run build` → `dist/`) on any static host with SPA
    - `charge.refunded`, `charge.dispute.created`
    - `checkout.session.completed`
    - `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`
-3. **Customer portal:** enable it (Settings → Billing → Customer portal) so members can cancel or update their card.
+3. **Connect (courier payouts):** enable Connect (Express), then add a second endpoint at the same URL for **Events on Connected accounts** with `account.updated`, plus `transfer.reversed` on the main endpoint. Put the second endpoint's secret in `STRIPE_CONNECT_WEBHOOK_SECRET`.
+4. **Customer portal:** enable it (Settings → Billing → Customer portal) so members can cancel or update their card.
 
 **How money moves:**
 - **Orders:** a **manual-capture** PaymentIntent holds the card. Dispatch starts only after Stripe confirms the hold (`amount_capturable_updated`). After delivery, `payments-worker` captures the charge; after a cancellation, it releases the hold.
@@ -153,6 +161,7 @@ Then host the frontend (`npm run build` → `dist/`) on any static host with SPA
                          headers := jsonb_build_object('x-cron-secret', '<CRON_SECRET>'))$$);
   ```
   (Store the secret in Vault rather than inline if you prefer.)
+- **Phone alerts:** call `push-worker` every **10 s** the same way (`'10 seconds'` schedule). Offers expire quickly, so a slower schedule means late offer alerts.
 
 ### Admins
 Nobody can self-register as admin; sign-up grants only barber or courier. To grant admin, use SQL with the service role:
