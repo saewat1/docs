@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/card'
 import { PageHeader } from '@/components/shell'
 import { StatusPill } from '@/components/commerce'
 import { LoadingList } from '@/components/states'
+import { PushToggle } from '@/components/push-toggle'
 import { useAuth } from '@/lib/auth'
 import { rpc } from '@/lib/api'
 import { date, money } from '@/lib/format'
@@ -20,6 +21,7 @@ export default function DriverProfilePage() {
   return (
     <div className="page space-y-5">
       <PageHeader title="Profile" subtitle={me?.email} />
+      <PushToggle purpose="Hear about new delivery offers, tips and messages while ClipDrop is in the background." />
       <Card className="p-4 sm:p-5">
         <DriverProfileForm initial={me?.driver} submitLabel="Save changes" onSaved={() => toast.success('Profile saved')} />
       </Card>

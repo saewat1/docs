@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { supabase } from './supabase'
 import { rpc } from './api'
 import type { Me, Role } from './types'
+import { forgetPushOnSignOut, syncPushSubscription } from './push'
 
 interface AuthState {
   session: Session | null
@@ -34,6 +35,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const userId = session?.user.id
+  // Alerts follow whoever is signed in on this device.
+  React.useEffect(() => { if (userId) void syncPushSubscription() }, [userId])
   const meQuery = useQuery({
     queryKey: ['me', userId],
     queryFn: () => rpc<Me>('get_me'),
@@ -50,6 +53,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     session, ready, me, meLoading: meQuery.isLoading, meError: meQuery.error as Error | null, hasRole, homePath,
     refreshMe: () => meQuery.refetch(),
     signOut: async () => {
+      await forgetPushOnSignOut()
       await supabase.auth.signOut()
       qc.clear()
       localStorage.removeItem('clipdrop.cart')

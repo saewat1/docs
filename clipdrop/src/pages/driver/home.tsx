@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Switch } from '@/components/ui/switch'
+import { PushToggle } from '@/components/push-toggle'
 import { EmptyState, ErrorState, InlineNotice, LoadingList } from '@/components/states'
 import { useAuth } from '@/lib/auth'
 import { rpc, errorMessage } from '@/lib/api'
@@ -102,6 +103,7 @@ export default function DriverHome() {
         </div>
         <Switch checked={online} onCheckedChange={(v) => toggle.mutate(v)} disabled={toggle.isPending} aria-label="Online" />
       </Card>
+      {online && <PushToggle nudge purpose="Offers expire fast. Turn on phone alerts so you hear about them with ClipDrop in the background." />}
       {online && share.status === 'denied' && <InlineNotice tone="warning" icon={Navigation}>Location is blocked, so you won't receive offers. Allow location for this site in your browser settings, then reload.</InlineNotice>}
       {online && (share.status === 'unavailable' || share.status === 'unsupported') && <InlineNotice tone="warning" icon={Navigation}>We can't get your location right now. Offers need a fresh location — check that location services are on.</InlineNotice>}
 

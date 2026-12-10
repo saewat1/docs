@@ -10,7 +10,7 @@
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync, chmodSync } from 'node:fs'
-import { randomBytes } from 'node:crypto'
+import { createECDH, randomBytes } from 'node:crypto'
 import path from 'node:path'
 import pg from 'pg'
 import { SignJWT } from 'jose'
@@ -128,6 +128,21 @@ export function jwtSecret(): string {
   return readFileSync(f, 'utf8').trim()
 }
 
+/** Local-only VAPID key pair for Web Push (production keys live in the Supabase secret store). */
+export function vapidKeys(): { publicKey: string; privateKey: string } {
+  mkdirSync(LOCAL_DIR, { recursive: true })
+  const f = path.join(LOCAL_DIR, 'vapid.json')
+  if (!existsSync(f)) {
+    const ecdh = createECDH('prime256v1')
+    ecdh.generateKeys()
+    writeFileSync(f, JSON.stringify({
+      publicKey: ecdh.getPublicKey().toString('base64url'),
+      privateKey: ecdh.getPrivateKey().toString('base64url'),
+    }), { mode: 0o600 })
+  }
+  return JSON.parse(readFileSync(f, 'utf8'))
+}
+
 export async function signKey(role: 'anon' | 'service_role') {
   return new SignJWT({ role, iss: 'clipdrop-local' })
     .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
@@ -149,6 +164,7 @@ async function writeViteEnv() {
     `VITE_SUPABASE_ANON_KEY=${await signKey('anon')}`,
     'VITE_REALTIME=off',
     'VITE_LOCAL_STACK=true',
+    `VITE_VAPID_PUBLIC_KEY=${vapidKeys().publicKey}`,
     '',
   ].join('\n'))
 }

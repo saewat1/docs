@@ -6,7 +6,8 @@
  *   /auth/v1/*          email + password auth (signup, token, user, logout, recover)
  *   /rest/v1/rpc/:fn    database functions, executed as the caller's role with JWT claims (RLS applies)
  *   /functions/v1/:fn   payment/membership functions with a SIMULATED Stripe (no real charges)
- * plus server-side workers: dispatch_tick every 5 s and a simulated payments worker.
+ * plus server-side workers: dispatch_tick every 5 s, a simulated payments worker, and a REAL
+ * Web Push sender (local VAPID keys in .local/vapid.json; needs internet to reach the push service).
  *
  * Never deploy this server. Production uses Supabase + supabase/functions (real Stripe).
  */
@@ -16,11 +17,13 @@ import { appendFileSync } from 'node:fs'
 import path from 'node:path'
 import pg from 'pg'
 import { SignJWT, jwtVerify } from 'jose'
-import { API_PORT, DB_NAME, LOCAL_DIR, adminUrl, jwtSecret } from './db'
+import { API_PORT, DB_NAME, LOCAL_DIR, adminUrl, jwtSecret, vapidKeys } from './db'
 import { callRpc, mapPgError, RpcError, serviceCtx, userCtx, type RpcContext } from './pgrpc'
 import {
   assertMembershipPrice, MEMBERSHIP_PRICE_CENTS, processStripeEvent, type StripeEventLike,
 } from '../supabase/functions/_shared/stripe-handlers'
+import webpush from 'web-push'
+import { runPushJobs } from '../supabase/functions/_shared/push-sender'
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL ?? adminUrl(DB_NAME), max: 20 })
 const secret = new TextEncoder().encode(jwtSecret())
@@ -298,6 +301,22 @@ async function paymentsWorker() {
   } catch (e) { console.error('[payments] failed', (e as Error).message) }
 }
 
+const vapid = vapidKeys()
+webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? 'mailto:dev@localhost.invalid', vapid.publicKey, vapid.privateKey)
+let pushBusy = false
+async function pushWorker() {
+  if (pushBusy) return
+  pushBusy = true
+  try {
+    const r = await runPushJobs({
+      rpc: svc,
+      send: (subscription, payload, options) => webpush.sendNotification(subscription, payload, { ...options, timeout: 8000 }),
+      log: (msg, extra) => console.warn('[push]', msg, extra ?? ''),
+    })
+    if (r.jobs) console.log('[push]', JSON.stringify(r))
+  } catch (e) { console.error('[push] failed', (e as Error).message) } finally { pushBusy = false }
+}
+
 // ---------------------------------------------------------------- server
 const server = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', req.headers.origin ?? '*')
@@ -341,4 +360,5 @@ server.listen(API_PORT, '127.0.0.1', () => {
   console.log(`ClipDrop local API (DEMO — simulated Stripe) on http://127.0.0.1:${API_PORT}`)
   setInterval(dispatchWorker, Number(process.env.DISPATCH_INTERVAL_MS ?? 5000))
   setInterval(paymentsWorker, Number(process.env.PAYMENTS_INTERVAL_MS ?? 5000))
+  setInterval(pushWorker, Number(process.env.PUSH_INTERVAL_MS ?? 3000))
 })

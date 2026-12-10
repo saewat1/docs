@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Field, Input } from '@/components/ui/input'
 import { MemberBadge } from '@/components/commerce'
+import { PushToggle } from '@/components/push-toggle'
 import { InlineNotice } from '@/components/states'
 import { useAuth } from '@/lib/auth'
 import { rpc, errorMessage } from '@/lib/api'
@@ -31,6 +32,7 @@ export default function Account() {
           </Link>
         ))}
       </Card>
+      <PushToggle purpose="Get told when a courier accepts, is on the way, or messages you — even with ClipDrop closed." />
       <Card className="p-4">
         <h2 className="mb-3 font-semibold">Profile</h2>
         <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); save.mutate() }}>

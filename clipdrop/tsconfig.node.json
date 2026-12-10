@@ -12,5 +12,5 @@
     "strict": true,
     "types": ["node"]
   },
-  "include": ["vite.config.ts", "vitest.config.ts", "dev/**/*.ts", "tests/db/**/*.ts", "tests/unit/**/*.ts", "supabase/functions/_shared/stripe-handlers.ts"]
+  "include": ["vite.config.ts", "vitest.config.ts", "dev/**/*.ts", "tests/db/**/*.ts", "tests/unit/**/*.ts", "supabase/functions/_shared/stripe-handlers.ts", "supabase/functions/_shared/push-sender.ts"]
 }
