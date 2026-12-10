@@ -25,6 +25,7 @@ import {
 import webpush from 'web-push'
 import { runPushJobs } from '../supabase/functions/_shared/push-sender'
 import { sendPayoutTransfer, type TransferBegin } from '../supabase/functions/_shared/payout-transfer'
+import { parseResults, pickProvider, searchUrl } from '../supabase/functions/_shared/geocode-providers'
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL ?? adminUrl(DB_NAME), max: 20 })
 const secret = new TextEncoder().encode(jwtSecret())
@@ -302,8 +303,15 @@ async function functions(req: http.IncomingMessage, res: http.ServerResponse, na
       })
       return send(res, 200, { ok: true, mode: 'demo', ...r })
     }
-    case 'geocode':
-      throw new HttpError(501, 'Address search is not configured locally. Drop a pin on the map instead.')
+    case 'geocode': {
+      // Real address search if you export MAPBOX_TOKEN or MAPTILER_KEY before starting the server.
+      const p = pickProvider((k) => process.env[k])
+      if (!p) throw new HttpError(501, 'Address search is not configured locally. Drop a pin on the map instead.')
+      if (typeof b.query !== 'string' || b.query.trim().length < 4) throw new HttpError(400, 'Type a longer address.')
+      const r = await fetch(searchUrl(p.provider, p.key, b.query, process.env.GEOCODE_COUNTRY ?? 'us'))
+      if (!r.ok) throw new HttpError(502, 'Address search is unavailable right now.')
+      return send(res, 200, { results: parseResults(p.provider, await r.json()) })
+    }
     default:
       throw new HttpError(404, `Unknown function ${name}`)
   }

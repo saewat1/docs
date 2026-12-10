@@ -61,7 +61,7 @@ export default function OrderTracking() {
   const needsPayment = o.status === 'pending' && ['unpaid', 'processing', 'failed'].includes(o.payment_status ?? '')
 
   return (
-    <div className="page space-y-4">
+    <div className="page space-y-4 lg:max-w-6xl">
       <div className="flex items-start justify-between gap-3">
         <div>
           <Link to="/orders" className="text-sm font-medium text-ink-3 hover:text-ink">← Orders</Link>
@@ -75,6 +75,9 @@ export default function OrderTracking() {
         </div>
       </div>
 
+      {/* Phone: one column. Desktop: live tracking on the left, progress + chat pinned on the right. */}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+      <div className="min-w-0 space-y-4">
       {isActive(o.status) && o.eta && (
         <Card className="flex items-center gap-4 border-ink bg-ink p-4 text-white">
           <Clock className="size-6 text-gold-soft" />
@@ -117,7 +120,7 @@ export default function OrderTracking() {
           {o.payment_status && <span className="mt-1 block text-ink-3">Payment: {PAYMENT_LABEL[o.payment_status]}</span>}</InlineNotice>
       )}
 
-      {(isActive(o.status) || o.status === 'searching') && <OrderMap points={points} route={isActive(o.status)} />}
+      {(isActive(o.status) || o.status === 'searching') && <OrderMap points={points} route={isActive(o.status)} className="lg:h-[26rem]" />}
 
       {o.driver && (
         <Card className="flex items-center gap-3 p-4">
@@ -133,15 +136,17 @@ export default function OrderTracking() {
 
       {o.status === 'delivered' && <TipCard order={o} onDone={() => q.refetch()} />}
 
-      <div className="grid gap-4 md:grid-cols-2">
+      </div>
+
+      <aside className="grid min-w-0 gap-4 md:grid-cols-2 lg:sticky lg:top-20 lg:row-span-2 lg:grid-cols-1" aria-label="Progress and messages">
         <Card className="p-4">
           <h2 className="mb-3 font-semibold">Progress</h2>
           {o.status === 'pending' ? <p className="text-sm text-ink-3">Waiting for payment.</p> : <StatusTimeline order={o} />}
         </Card>
         {o.chat.can_read && <ChatPanel orderId={o.id} title={o.driver ? `Chat with ${o.driver.first_name ?? 'courier'}` : 'Messages'} />}
-      </div>
+      </aside>
 
-      <Card className="p-4">
+      <Card className="min-w-0 p-4 lg:col-start-1">
         <div className="mb-2 flex items-center justify-between">
           <h2 className="font-semibold">Items</h2>
           <Link to={`/orders/${o.id}/receipt`} className="inline-flex items-center gap-1 text-sm font-semibold text-crimson"><ReceiptText className="size-4" />Receipt</Link>
@@ -160,6 +165,7 @@ export default function OrderTracking() {
           <Button variant="outline" block className="mt-3" onClick={() => reorder.mutate(o.id)} loading={reorder.isPending}><RotateCcw />Reorder these items</Button>
         )}
       </Card>
+      </div>
 
       <Dialog open={!!pay} onOpenChange={(v) => !v && setPay(null)}>
         <DialogContent title="Payment" description={pay ? `Total ${money(pay.amount_cents)}` : undefined}>
